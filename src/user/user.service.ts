@@ -15,7 +15,7 @@ export class UserService {
 
   async findAll() {
     const users = await this.userRepository.find({
-      select: ['id', 'name', 'email', 'role', 'createdAt'], 
+      select: ['id', 'name', 'email', 'role', 'createdAt'],
     });
     return users;
   }

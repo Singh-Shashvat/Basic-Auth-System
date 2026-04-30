@@ -1,45 +1,50 @@
-import { Injectable, BadRequestException,UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt'
-import { User , Role } from '@/user/entities/user.entity';
+import * as bcrypt from 'bcrypt';
+import { User, Role } from '@/user/entities/user.entity';
 import { signUpDto } from './dto/signUp.dto';
 import { loginDto } from './dto/login.dto';
 
-
 @Injectable()
 export class AuthService {
-    constructor (@InjectRepository(User) private readonly userRepository : Repository<User>,private jwtService : JwtService){}
+  constructor(
+    @InjectRepository(User) private readonly userRepository: Repository<User>,
+    private jwtService: JwtService,
+  ) {}
 
-    async signup(dto: signUpDto){
-        const existingUser = await this.userRepository.findOne({
-            where : ({email : dto.email}),
-        });
+  async signup(dto: signUpDto) {
+    const existingUser = await this.userRepository.findOne({
+      where: { email: dto.email },
+    });
 
-        if (existingUser) {
-            throw new BadRequestException('Email already exist');
-        }
+    if (existingUser) {
+      throw new BadRequestException('Email already exist');
+    }
 
-        const hashedPassword = await bcrypt.hash(dto.password , 10);
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-        const user = this.userRepository.create({
-            name: dto.name,
-            email: dto.email,
-            password: hashedPassword,
-        })
-        await this.userRepository.save(user);
+    const user = this.userRepository.create({
+      name: dto.name,
+      email: dto.email,
+      password: hashedPassword,
+    });
+    await this.userRepository.save(user);
 
-        return {
-                message: 'Signup successful! You can view the users list.',
-                links: {
-                    users: 'GET /users',
-                },
-
-        };
+    return {
+      message: 'Signup successful! You can view the users list.',
+      links: {
+        users: 'GET /users',
+      },
     };
+  }
 
-   async login(dto: loginDto) {
+  async login(dto: loginDto) {
     const user = await this.userRepository.findOne({
       where: { email: dto.email },
     });
@@ -65,11 +70,11 @@ export class AuthService {
         role: user.role,
         message: 'Welcome Admin! Here is what you can do.',
         links: {
-          getAllUsers:      'GET    /users',
-          getUserById:      'GET    /users/:id',
-          updateUser:       'PUT    /users/:id',
-          deleteUser:       'DELETE /users/:id',
-          assignAdminRole:  'PATCH  /users/:id/role',
+          getAllUsers: 'GET    /users',
+          getUserById: 'GET    /users/:id',
+          updateUser: 'PUT    /users/:id',
+          deleteUser: 'DELETE /users/:id',
+          assignAdminRole: 'PATCH  /users/:id/role',
         },
       };
     }
@@ -83,6 +88,4 @@ export class AuthService {
       },
     };
   }
-
-
 }
